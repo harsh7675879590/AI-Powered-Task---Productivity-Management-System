@@ -1,0 +1,11 @@
+{
+  "name": "ai-task-productivity-manager",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI-Powered Task & Productivity Manager (React + Node/Express + MongoDB)",
+  "scripts": {
+    "dev:server": "npm run dev --prefix server",
+    "dev:client": "npm run dev --prefix client",
+    "build:client": "npm run build --prefix client"
+  }
+}
