@@ -10,6 +10,19 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error.response?.status;
+    const url = error.config?.url || '';
+    if (status === 401 && !url.includes('/auth/login') && !url.includes('/auth/register')) {
+      localStorage.removeItem('token');
+      window.dispatchEvent(new Event('auth:expired'));
+    }
+    return Promise.reject(error);
+  }
+);
+
 export const getErrorMessage = (err, fallback = 'Something went wrong') =>
   err.response?.data?.errors?.map((e) => e.message).join(', ') ||
   err.response?.data?.message ||

@@ -22,6 +22,12 @@ export function AuthProvider({ children }) {
       .finally(() => setLoading(false));
   }, []);
 
+  useEffect(() => {
+    const handleExpired = () => setUser(null);
+    window.addEventListener('auth:expired', handleExpired);
+    return () => window.removeEventListener('auth:expired', handleExpired);
+  }, []);
+
   const authenticate = useCallback(async (path, payload) => {
     const { data } = await api.post(`/auth/${path}`, payload);
     localStorage.setItem('token', data.token);
