@@ -3,7 +3,7 @@
 A responsive, full-stack MERN application that helps users organize daily tasks, track completion progress, filter and prioritize work, and use AI to generate task descriptions and break complex tasks into actionable steps.
 
 - **Organization:** [SyncSaS Technologies on GitHub](https://github.com/SyncSas)
-- **Live Demo:** _Add your deployed Vercel / Render URL here once deployed_
+- **Live Demo:** [https://ai-task-productivity-manager.vercel.app](https://ai-task-productivity-manager.vercel.app)
 
 ---
 
