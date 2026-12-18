@@ -5,6 +5,7 @@ import morgan from 'morgan';
 import mongoose from 'mongoose';
 import rateLimit from 'express-rate-limit';
 
+import { connectDB } from './config/db.js';
 import authRoutes from './routes/authRoutes.js';
 import taskRoutes from './routes/taskRoutes.js';
 import aiRoutes from './routes/aiRoutes.js';
@@ -39,13 +40,35 @@ if (process.env.NODE_ENV !== 'production' && process.env.NODE_ENV !== 'test') {
   app.use(morgan('dev'));
 }
 
-app.get('/api/health', (req, res) => {
+app.get('/api/health', async (req, res) => {
+  if (mongoose.connection.readyState !== 1 && process.env.MONGO_URI) {
+    try {
+      await connectDB();
+    } catch {
+      // report disconnected cleanly below
+    }
+  }
   const dbConnected = mongoose.connection.readyState === 1;
   res.json({
     status: 'ok',
     database: dbConnected ? 'connected' : 'disconnected',
     aiMode: process.env.AI_API_KEY ? 'gemini' : 'mock',
   });
+});
+
+// Ensure MongoDB is connected before handling API routes (important for serverless cold starts)
+app.use('/api', async (req, res, next) => {
+  if (mongoose.connection.readyState === 1) return next();
+  try {
+    await connectDB();
+    return next();
+  } catch (err) {
+    return res.status(503).json({
+      message: process.env.MONGO_URI
+        ? 'Database connection failed. Please verify MONGO_URI and Atlas Network Access (0.0.0.0/0).'
+        : 'MONGO_URI is not configured on the backend yet.',
+    });
+  }
 });
 
 const authLimiter = rateLimit({
