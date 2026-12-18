@@ -1,18 +1,48 @@
 import { ListTodo, CircleDot, Clock3, CheckCircle2, AlertTriangle } from 'lucide-react';
 
-export default function StatsCards({ stats }) {
+export default function StatsCards({ stats, filters, onQuickFilter }) {
   if (!stats) return null;
 
   const items = [
-    { label: 'Total tasks', value: stats.total, icon: ListTodo, tone: 'indigo' },
-    { label: 'To do', value: stats.todo, icon: CircleDot, tone: 'slate' },
-    { label: 'In progress', value: stats.inProgress, icon: Clock3, tone: 'amber' },
-    { label: 'Completed', value: stats.done, icon: CheckCircle2, tone: 'green' },
+    {
+      label: 'Total tasks',
+      value: stats.total,
+      icon: ListTodo,
+      tone: 'indigo',
+      active: !filters?.status && !filters?.overdue,
+      filter: { status: '', overdue: '' },
+    },
+    {
+      label: 'To do',
+      value: stats.todo,
+      icon: CircleDot,
+      tone: 'slate',
+      active: filters?.status === 'todo' && !filters?.overdue,
+      filter: { status: 'todo', overdue: '' },
+    },
+    {
+      label: 'In progress',
+      value: stats.inProgress,
+      icon: Clock3,
+      tone: 'amber',
+      active: filters?.status === 'in-progress' && !filters?.overdue,
+      filter: { status: 'in-progress', overdue: '' },
+    },
+    {
+      label: 'Completed',
+      value: stats.done,
+      icon: CheckCircle2,
+      tone: 'green',
+      active: filters?.status === 'done' && !filters?.overdue,
+      filter: { status: 'done', overdue: '' },
+    },
     {
       label: 'Overdue',
       value: stats.overdue,
       icon: AlertTriangle,
       tone: stats.overdue > 0 ? 'danger' : 'slate',
+      active: filters?.overdue === 'true',
+      filter: { status: '', overdue: filters?.overdue === 'true' ? '' : 'true' },
     },
   ];
 
@@ -22,7 +52,13 @@ export default function StatsCards({ stats }) {
         {items.map((item) => {
           const Icon = item.icon;
           return (
-            <div key={item.label} className={`card stat stat-${item.tone}`}>
+            <button
+              key={item.label}
+              type="button"
+              className={`card stat stat-btn stat-${item.tone} ${item.active ? 'is-active' : ''}`}
+              onClick={() => onQuickFilter?.(item.filter)}
+              title={`Filter by ${item.label.toLowerCase()}`}
+            >
               <div className="stat-top">
                 <span className="stat-label">{item.label}</span>
                 <span className={`stat-icon stat-icon-${item.tone}`} aria-hidden="true">
@@ -30,7 +66,7 @@ export default function StatsCards({ stats }) {
                 </span>
               </div>
               <span className="stat-value">{item.value}</span>
-            </div>
+            </button>
           );
         })}
       </div>

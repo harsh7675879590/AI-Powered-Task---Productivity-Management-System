@@ -32,7 +32,7 @@ export default function FilterBar({
         <div className="status-tabs" role="tablist" aria-label="Filter tasks by status">
           {STATUS_TABS.map((tab) => {
             const count = getTabCount(tab.value);
-            const active = filters.status === tab.value;
+            const active = filters.status === tab.value && !filters.overdue;
             return (
               <button
                 key={tab.value || 'all'}
@@ -40,13 +40,31 @@ export default function FilterBar({
                 role="tab"
                 aria-selected={active}
                 className={`status-tab ${active ? 'active' : ''}`}
-                onClick={() => setFilters((f) => ({ ...f, status: tab.value }))}
+                onClick={() => setFilters((f) => ({ ...f, status: tab.value, overdue: '' }))}
               >
                 <span>{tab.label}</span>
                 {count !== null && <span className="tab-count">{count}</span>}
               </button>
             );
           })}
+          {stats?.overdue > 0 && (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={filters.overdue === 'true'}
+              className={`status-tab overdue-tab ${filters.overdue === 'true' ? 'active' : ''}`}
+              onClick={() =>
+                setFilters((f) => ({
+                  ...f,
+                  status: '',
+                  overdue: f.overdue === 'true' ? '' : 'true',
+                }))
+              }
+            >
+              <span>Overdue</span>
+              <span className="tab-count">{stats.overdue}</span>
+            </button>
+          )}
         </div>
 
         <div className="view-toggle" role="group" aria-label="Switch layout view">

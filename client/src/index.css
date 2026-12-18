@@ -498,6 +498,29 @@ textarea {
   padding: 1rem 1.1rem;
 }
 
+.stat-btn {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.stat-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.stat-btn.is-active {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.14);
+}
+
+.stat-danger.is-active {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.14);
+}
+
 .stat-top {
   display: flex;
   justify-content: space-between;
@@ -818,6 +841,11 @@ textarea {
   background: var(--primary);
   border-color: var(--primary);
   color: #ffffff;
+}
+
+.overdue-tab.active {
+  background: var(--danger);
+  border-color: var(--danger);
 }
 
 .tab-count {

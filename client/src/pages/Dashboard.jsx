@@ -14,7 +14,14 @@ import Loader from '../components/Loader';
 import EmptyState from '../components/EmptyState';
 import ErrorMessage from '../components/ErrorMessage';
 
-const initialFilters = { search: '', status: '', priority: '', category: '', sort: 'newest' };
+const initialFilters = {
+  search: '',
+  status: '',
+  priority: '',
+  category: '',
+  overdue: '',
+  sort: 'newest',
+};
 
 const BOARD_COLUMNS = [
   { key: 'todo', label: 'To do' },
@@ -98,20 +105,35 @@ export default function Dashboard() {
     await refreshAll();
   };
 
-  const handleSelectFocusTask = (taskId) => {
+  const handleSelectFocusTask = async (taskId) => {
     const found = tasks.find((t) => t._id === taskId);
-    if (found) setEditing(found);
+    if (found) {
+      setEditing(found);
+      return;
+    }
+    try {
+      const { data } = await api.get(`/tasks/${taskId}`);
+      if (data.task) setEditing(data.task);
+    } catch (err) {
+      setActionError(getErrorMessage(err, 'Could not open task'));
+    }
+  };
+
+  const handleQuickFilter = (patch) => {
+    setFilters((f) => ({ ...f, ...patch }));
   };
 
   const clearFilters = () => setFilters(initialFilters);
-  const hasFilters = Boolean(filters.search || filters.status || filters.priority || filters.category);
+  const hasFilters = Boolean(
+    filters.search || filters.status || filters.priority || filters.category || filters.overdue
+  );
 
   return (
     <div className="app-shell">
       <Navbar user={user} aiSource={suggestions?.source} onLogout={logout} />
 
       <main className="container">
-        <StatsCards stats={stats} />
+        <StatsCards stats={stats} filters={filters} onQuickFilter={handleQuickFilter} />
 
         <AISuggestionsPanel
           suggestions={suggestions}
