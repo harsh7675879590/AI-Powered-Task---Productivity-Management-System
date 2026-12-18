@@ -24,7 +24,15 @@ async function callGemini(prompt) {
       signal: controller.signal,
     });
 
-    if (!res.ok) throw new ApiError(502, `AI provider error (${res.status})`);
+    if (!res.ok) {
+      if (res.status === 400 || res.status === 401 || res.status === 403) {
+        throw new ApiError(
+          502,
+          'Invalid or unauthorized AI API key. Please check AI_API_KEY in server/.env or leave it blank to use Mock AI.'
+        );
+      }
+      throw new ApiError(502, `AI provider error (${res.status}). Please try again later.`);
+    }
 
     const data = await res.json();
     const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
@@ -40,22 +48,85 @@ async function callGemini(prompt) {
 }
 
 // ---------- Mock provider (used when AI_API_KEY is not set) ----------
-const mockDescribe = (title, category) => ({
-  description:
-    `[Mock AI] Plan and complete "${title}"${category ? ` (${category})` : ''}. ` +
-    `Define the expected outcome, gather the required resources, work in focused sessions, and review the result before marking it done.`,
-});
+function inferTopic(title = '', category = '') {
+  const text = `${title} ${category}`.toLowerCase();
+  if (/(api|backend|server|database|mongo|react|bug|test|deploy|code|auth|git)/.test(text)) {
+    return 'engineering';
+  }
+  if (/(design|ui|ux|layout|css|responsive|wireframe|dashboard)/.test(text)) {
+    return 'design';
+  }
+  if (/(study|learn|read|course|docs|research|practice)/.test(text)) {
+    return 'learning';
+  }
+  return 'general';
+}
 
-const mockBreakdown = (title) => ({
-  steps: [
-    `Clarify the goal and success criteria for "${title}"`,
-    'List the resources, tools, or references needed',
-    'Break the core work into small, time-boxed sessions',
-    'Complete the primary implementation and note blockers',
-    'Review the result against requirements and fix gaps',
-    'Mark the task done and record key takeaways',
-  ],
-});
+const mockDescribe = (title, category) => {
+  const topic = inferTopic(title, category);
+  const label = category ? ` (${category})` : '';
+
+  if (topic === 'engineering') {
+    return {
+      description:
+        `[Mock AI] Scope, implement, and verify "${title}"${label}. ` +
+        `Confirm edge cases and validation rules, keep changes modular, and test the behavior end to end before marking it done.`,
+    };
+  }
+  if (topic === 'design') {
+    return {
+      description:
+        `[Mock AI] Refine the layout and user experience for "${title}"${label}. ` +
+        `Focus on clear visual hierarchy, responsive breakpoints (mobile and desktop), and clean loading/error states.`,
+    };
+  }
+  if (topic === 'learning') {
+    return {
+      description:
+        `[Mock AI] Build practical understanding of "${title}"${label}. ` +
+        `Review key documentation, work through a hands-on example, and capture concise notes for future reference.`,
+    };
+  }
+  return {
+    description:
+      `[Mock AI] Plan and complete "${title}"${label}. ` +
+      `Define the expected outcome, gather the required resources, work in focused sessions, and review the result before marking it done.`,
+  };
+};
+
+const mockBreakdown = (title) => {
+  const topic = inferTopic(title);
+  if (topic === 'engineering') {
+    return {
+      steps: [
+        `Clarify requirements and edge cases for "${title}"`,
+        'Review affected models, routes, or components',
+        'Implement core changes with input validation and error handling',
+        'Test expected behavior and edge cases locally',
+        'Clean up code and update documentation if needed',
+      ],
+    };
+  }
+  if (topic === 'design') {
+    return {
+      steps: [
+        `Review user flow and visual goals for "${title}"`,
+        'Adjust spacing, typography, and component hierarchy',
+        'Verify loading, empty, and error UI states',
+        'Test responsiveness at 375px, 768px, and 1280px widths',
+      ],
+    };
+  }
+  return {
+    steps: [
+      `Clarify the goal and success criteria for "${title}"`,
+      'Gather the resources, files, or notes needed',
+      'Complete the primary work in focused time-boxed blocks',
+      'Review the output for gaps and polish',
+      'Mark the task done and note key takeaways',
+    ],
+  };
+};
 
 const PRIORITY_WEIGHT = { high: 3, medium: 2, low: 1 };
 

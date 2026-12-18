@@ -14,15 +14,19 @@ const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const PRIORITY_RANK = { high: 3, medium: 2, low: 1 };
 
 export const getTasks = asyncHandler(async (req, res) => {
-  const { search, status, priority, category, sort = 'newest' } = req.query;
+  const { search, status, priority, category, overdue, sort = 'newest' } = req.query;
   const filter = { user: req.user._id };
 
   if (status) filter.status = status;
   if (priority) filter.priority = priority;
   if (category) filter.category = category;
+  if (overdue === 'true') {
+    filter.status = { $ne: 'done' };
+    filter.deadline = { $lt: new Date(), $ne: null };
+  }
   if (search) {
     const rx = new RegExp(escapeRegex(search), 'i');
-    filter.$or = [{ title: rx }, { description: rx }];
+    filter.$or = [{ title: rx }, { description: rx }, { category: rx }];
   }
 
   const sortMap = {

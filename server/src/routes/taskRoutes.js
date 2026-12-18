@@ -17,11 +17,13 @@ const taskRules = (required) => [
   body('description').optional().isString().isLength({ max: 2000 }),
   body('priority').optional().isIn(['low', 'medium', 'high']),
   body('status').optional().isIn(['todo', 'in-progress', 'done']),
-  body('category').optional().isString().isLength({ max: 40 }),
+  body('category').optional().isString().trim().isLength({ max: 40 }),
   body('deadline').optional({ nullable: true, checkFalsy: true }).isISO8601()
     .withMessage('Deadline must be a valid date'),
   body('subtasks').optional().isArray({ max: 20 }),
   body('subtasks.*.title').optional().trim().notEmpty().isLength({ max: 200 }),
+  body('subtasks.*.completed').optional().isBoolean(),
+  body('aiGenerated').optional().isBoolean(),
 ];
 
 const idRule = param('id').isMongoId().withMessage('Invalid task ID');
@@ -31,6 +33,7 @@ router.get(
   [
     query('status').optional().isIn(['todo', 'in-progress', 'done']),
     query('priority').optional().isIn(['low', 'medium', 'high']),
+    query('overdue').optional().isIn(['true', 'false']),
     query('sort').optional().isIn(['newest', 'oldest', 'deadline', 'priority']),
   ],
   validate,
