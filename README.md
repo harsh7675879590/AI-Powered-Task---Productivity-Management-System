@@ -10,9 +10,9 @@
 [![Express](https://img.shields.io/badge/Express-4.21-000000?style=flat-square&logo=express&logoColor=white)](https://expressjs.com/)
 [![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose%208-47A248?style=flat-square&logo=mongodb&logoColor=white)](https://www.mongodb.com/)
 [![Gemini AI](https://img.shields.io/badge/AI-Gemini%20%2B%20Mock%20Fallback-4F46E5?style=flat-square&logo=googlegemini&logoColor=white)](https://ai.google.dev/)
-[![Tests](https://img.shields.io/badge/API%20Tests-12%2F12%20Passing-16A34A?style=flat-square)](#-testing--verification)
+[![Tests](https://img.shields.io/badge/API%20Tests-12%2F12%20Passing-16A34A?style=flat-square)](#testing--verification)
 
-**[Live Frontend (Vercel)](https://ai-task-productivity-manager.vercel.app)** · **[Live API Health Check](https://ai-task-productivity-manager-api.vercel.app/api/health)** · **[API Reference](#-api-documentation)** · **[Screenshots](#-screenshots)**
+**[Live Frontend (Vercel)](https://ai-task-productivity-manager.vercel.app)** · **[Live API Health Check](https://ai-task-productivity-manager-api.vercel.app/api/health)** · **[API Reference](#api-documentation)** · **[Screenshots](#screenshots)**
 
 </div>
 
@@ -20,21 +20,21 @@
 
 ## Table of Contents
 
-- [Overview](#-overview)
-- [Key Features](#-key-features)
-- [System Architecture](#-system-architecture)
-- [Application Flow Diagrams](#-application-flow-diagrams)
-- [Database Schema & ER Diagram](#-database-schema--er-diagram)
-- [Project Structure](#-project-structure)
-- [Tech Stack & Engineering Decisions](#-tech-stack--engineering-decisions)
-- [Getting Started (Local Development)](#-getting-started-local-development)
-- [Environment Variables](#-environment-variables)
-- [API Documentation](#-api-documentation)
-- [Testing & Verification](#-testing--verification)
-- [Deployment](#-deployment)
-- [Screenshots](#-screenshots)
-- [AI Tools & APIs Used](#-ai-tools--apis-used)
-- [Independent Implementation Confirmation](#-independent-implementation-confirmation)
+- [Overview](#overview)
+- [Key Features](#key-features)
+- [System Architecture](#system-architecture)
+- [Application Flow Diagrams](#application-flow-diagrams)
+- [Database Schema & ER Diagram](#database-schema--er-diagram)
+- [Project Structure](#project-structure)
+- [Tech Stack & Engineering Decisions](#tech-stack--engineering-decisions)
+- [Getting Started (Local Development)](#getting-started-local-development)
+- [Environment Variables](#environment-variables)
+- [API Documentation](#api-documentation)
+- [Testing & Verification](#testing--verification)
+- [Deployment](#deployment)
+- [Screenshots](#screenshots)
+- [AI Tools & APIs Used](#ai-tools--apis-used)
+- [Independent Implementation Confirmation](#independent-implementation-confirmation)
 
 ---
 
