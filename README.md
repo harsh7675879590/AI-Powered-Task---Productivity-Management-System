@@ -184,7 +184,7 @@ Base URL: `http://localhost:5000/api`
 | `POST` | `/auth/register` | No | `{ name, email, password }` | `201 { token, user }` |
 | `POST` | `/auth/login` | No | `{ email, password }` | `200 { token, user }` |
 | `GET` | `/auth/me` | Yes | — | `200 { user }` |
-| `GET` | `/tasks` | Yes | `?search=&status=&priority=&category=&sort=` | `200 { count, tasks, categories }` |
+| `GET` | `/tasks` | Yes | `?search=&status=&priority=&category=&overdue=&sort=` | `200 { count, tasks, categories }` |
 | `GET` | `/tasks/stats` | Yes | — | `200 { total, todo, inProgress, done, overdue, completionRate }` |
 | `POST` | `/tasks` | Yes | `{ title, description?, priority?, status?, category?, deadline?, subtasks?, aiGenerated? }` | `201 { task }` |
 | `GET` | `/tasks/:id` | Yes | — | `200 { task }` or `404` |
@@ -219,7 +219,7 @@ Place application screenshots (login, dashboard desktop, AI task breakdown modal
 ## AI Tools & APIs Used
 
 - **Runtime AI Provider:** Google Gemini REST API (`gemini-2.0-flash`) via `server/src/services/aiService.js`, with an automatic deterministic Mock AI fallback when `AI_API_KEY` is omitted.
-- **Development Assistance:** AI coding assistant (Antigravity) was used to help scaffold, review, and test the codebase alongside the project implementation guide. All files, architecture decisions, security patterns, and API flows have been reviewed and understood.
+- **Development Assistance:** AI coding assistants were used to accelerate scaffolding, review edge cases, and draft automated test coverage. All architecture decisions, Mongoose schemas, validation rules, security boundaries, and React components were reviewed and verified by the author.
 
 ---
 
