@@ -141,6 +141,12 @@ describe('AI-Powered Task & Productivity Manager API', () => {
       assert.equal(filtered.body.count, 1);
       assert.equal(filtered.body.tasks[0].title, 'Finish backend API');
 
+      const overdueOnly = await request(app)
+        .get('/api/tasks?overdue=true')
+        .set('Authorization', `Bearer ${tokenA}`);
+      assert.equal(overdueOnly.status, 200);
+      assert.equal(overdueOnly.body.count, 1);
+
       const stats = await request(app)
         .get('/api/tasks/stats')
         .set('Authorization', `Bearer ${tokenA}`);
