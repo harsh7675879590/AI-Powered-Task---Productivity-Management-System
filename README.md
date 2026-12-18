@@ -3,7 +3,8 @@
 A responsive, full-stack MERN application that helps users organize daily tasks, track completion progress, filter and prioritize work, and use AI to generate task descriptions and break complex tasks into actionable steps.
 
 - **Organization:** [SyncSaS Technologies on GitHub](https://github.com/SyncSas)
-- **Live Demo:** [https://ai-task-productivity-manager.vercel.app](https://ai-task-productivity-manager.vercel.app)
+- **Live Frontend (Vercel):** [https://ai-task-productivity-manager.vercel.app](https://ai-task-productivity-manager.vercel.app)
+- **Live Backend API (Vercel):** [https://ai-task-productivity-manager-api.vercel.app/api/health](https://ai-task-productivity-manager-api.vercel.app/api/health)
 
 ---
 
@@ -116,7 +117,7 @@ npm test --prefix server
 npm run build --prefix client
 ```
 
-> **Deployment Note:** When hosting the backend on Render's free tier, the service sleeps after inactivity; the first request after idle may take ~30 seconds to wake up. `client/vercel.json` includes SPA rewrite rules so React Router routes work on page refresh.
+> **Deployment Note:** Both the React frontend (`client/vercel.json`) and Express API (`server/vercel.json` + `server/api/index.js`) are configured for Vercel serverless deployment, with a `render.yaml` blueprint also included for Render. When hosting on Render's free tier, the service sleeps after inactivity; the first request after idle may take ~30 seconds to wake up.
 
 ---
 
@@ -176,7 +177,7 @@ Compound index: `{ user: 1, status: 1, deadline: 1 }`.
 
 ## API Documentation
 
-Base URL: `http://localhost:5000/api`
+Base URL: `http://localhost:5000/api` (Production: `https://ai-task-productivity-manager-api.vercel.app/api`)
 
 | Method | Endpoint | Auth | Body / Query | Response |
 |---|---|---|---|---|
