@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Sparkles, X, Plus, Trash2 } from 'lucide-react';
 import api, { getErrorMessage } from '../api/client';
 import ErrorMessage from './ErrorMessage';
 
@@ -26,11 +27,19 @@ export default function TaskForm({ task, onSave, onClose }) {
   const [suggestedSteps, setSuggestedSteps] = useState([]);
   const [usedAI, setUsedAI] = useState(Boolean(task.aiGenerated));
 
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
   const askAI = async (kind) => {
     if (!form.title.trim()) {
-      setAiError('Enter a title first.');
+      setAiError('Enter a task title first so AI has context.');
       return;
     }
     setAiError('');
@@ -99,11 +108,21 @@ export default function TaskForm({ task, onSave, onClose }) {
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <form className="card modal" onClick={(e) => e.stopPropagation()} onSubmit={handleSubmit}>
+      <form
+        className="card modal"
+        onClick={(e) => e.stopPropagation()}
+        onSubmit={handleSubmit}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="task-modal-title"
+      >
         <div className="modal-head">
-          <h2>{isEdit ? 'Edit task' : 'New task'}</h2>
-          <button type="button" className="btn icon-btn" onClick={onClose} aria-label="Close modal">
-            ✕
+          <div>
+            <h2 id="task-modal-title">{isEdit ? 'Edit task' : 'Create new task'}</h2>
+            <p className="muted">Use AI to draft clear descriptions or break big tasks into steps.</p>
+          </div>
+          <button type="button" className="icon-action" onClick={onClose} aria-label="Close modal">
+            <X size={18} />
           </button>
         </div>
 
@@ -117,6 +136,7 @@ export default function TaskForm({ task, onSave, onClose }) {
             value={form.title}
             onChange={handleChange}
             maxLength={150}
+            autoFocus
             required
           />
         </label>
@@ -139,7 +159,8 @@ export default function TaskForm({ task, onSave, onClose }) {
             disabled={Boolean(aiLoading)}
             onClick={() => askAI('describe')}
           >
-            {aiLoading === 'describe' ? 'Generating...' : '✨ AI: write description'}
+            <Sparkles size={15} />
+            <span>{aiLoading === 'describe' ? 'Writing description...' : 'AI: Write description'}</span>
           </button>
           <button
             type="button"
@@ -147,7 +168,8 @@ export default function TaskForm({ task, onSave, onClose }) {
             disabled={Boolean(aiLoading)}
             onClick={() => askAI('breakdown')}
           >
-            {aiLoading === 'breakdown' ? 'Thinking...' : '✨ AI: break into steps'}
+            <Sparkles size={15} />
+            <span>{aiLoading === 'breakdown' ? 'Breaking into steps...' : 'AI: Break into steps'}</span>
           </button>
         </div>
 
@@ -155,7 +177,7 @@ export default function TaskForm({ task, onSave, onClose }) {
 
         {aiSource === 'mock' && (
           <p className="muted ai-note">
-            Showing mock AI output (no AI_API_KEY configured on the server).
+            Using built-in Mock AI Service (set <code>AI_API_KEY</code> in <code>server/.env</code> to switch to live Gemini).
           </p>
         )}
 
@@ -163,16 +185,25 @@ export default function TaskForm({ task, onSave, onClose }) {
           <div className="suggestions">
             <div className="suggestions-head">
               <strong>AI suggested steps</strong>
-              <button type="button" className="btn" onClick={acceptAll}>
-                Add all
-              </button>
+              <div className="suggestions-head-actions">
+                <button type="button" className="btn small primary" onClick={acceptAll}>
+                  Add all ({suggestedSteps.length})
+                </button>
+                <button
+                  type="button"
+                  className="btn small ghost"
+                  onClick={() => setSuggestedSteps([])}
+                >
+                  Dismiss
+                </button>
+              </div>
             </div>
             <ul>
               {suggestedSteps.map((s) => (
                 <li key={s}>
                   <span>{s}</span>
-                  <button type="button" className="btn" onClick={() => acceptStep(s)}>
-                    Add
+                  <button type="button" className="btn small" onClick={() => acceptStep(s)}>
+                    <Plus size={13} /> Add
                   </button>
                 </li>
               ))}
@@ -190,8 +221,13 @@ export default function TaskForm({ task, onSave, onClose }) {
                     <input type="checkbox" checked={s.completed} onChange={() => toggleSub(i)} />
                     <span>{s.title}</span>
                   </label>
-                  <button type="button" className="btn danger small" onClick={() => removeSub(i)}>
-                    ✕
+                  <button
+                    type="button"
+                    className="icon-action danger"
+                    onClick={() => removeSub(i)}
+                    aria-label="Remove step"
+                  >
+                    <Trash2 size={14} />
                   </button>
                 </li>
               ))}
@@ -212,7 +248,7 @@ export default function TaskForm({ task, onSave, onClose }) {
               maxLength={200}
             />
             <button type="button" className="btn" onClick={addManualStep}>
-              Add step
+              <Plus size={15} /> Add
             </button>
           </div>
         </div>
@@ -241,7 +277,7 @@ export default function TaskForm({ task, onSave, onClose }) {
             Category
             <input
               name="category"
-              placeholder="General, Work, Study..."
+              placeholder="General, Work, Engineering..."
               value={form.category}
               onChange={handleChange}
               maxLength={40}
@@ -258,7 +294,7 @@ export default function TaskForm({ task, onSave, onClose }) {
             Cancel
           </button>
           <button className="btn primary" disabled={saving}>
-            {saving ? 'Saving...' : 'Save task'}
+            {saving ? 'Saving...' : isEdit ? 'Save changes' : 'Create task'}
           </button>
         </div>
       </form>
