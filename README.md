@@ -14,10 +14,12 @@ A responsive, full-stack MERN application that helps users organize daily tasks,
 - **Search, Filtering & Sorting:** Debounced keyword search across titles and descriptions, filters for status, priority, and category, plus sorting by newest, oldest, deadline (null deadlines placed last), and priority.
 - **Task Statistics & Progress Tracking:** Live KPI cards (`Total`, `To do`, `In progress`, `Done`, `Overdue`) and an animated completion percentage bar.
 - **AI Task Assistant:**
+  - **Dashboard AI Insights (`GET /api/ai/suggestions`):** Analyzes active tasks, overdue deadlines, and priorities directly on the dashboard to highlight top focus tasks and actionable productivity tips.
   - **Write Description:** Generates a clear, structured task description from the task title and category.
   - **Break Into Steps:** Splits a task into 4–6 actionable subtasks that can be added individually or all at once.
   - **Mock AI Fallback:** When `AI_API_KEY` is not configured, the backend automatically uses a clearly labeled deterministic Mock AI Service (`source: "mock"`) so all AI workflows can be tested out of the box.
-- **Responsive UI & Feedback States:** Built with custom CSS variables and responsive grid/flex breakpoints (`375px`, `768px`, `1280px`), loading spinners, empty states, and inline validation/API error alerts.
+- **Grid & Kanban Board Views:** Switch seamlessly between a responsive card grid and a 3-column status board (`To do`, `In progress`, `Done`) with quick status tabs and debounced search.
+- **Responsive UI & Feedback States:** Built with custom CSS variables, `lucide-react` icons, split-screen auth with a 1-click demo login (`demo@taskmanager.ai` / `demo12345`), loading spinners, empty states, and inline validation/API error alerts.
 
 ---
 
@@ -89,7 +91,13 @@ cp client/.env.example client/.env
 
 Update `server/.env` with your `MONGO_URI` (e.g., `mongodb://127.0.0.1:27017/ai_task_manager` for local MongoDB) and a strong `JWT_SECRET`. Leave `AI_API_KEY` empty to use the built-in Mock AI Service, or set a Google Gemini API key.
 
-### 3. Run Locally
+### 3. Seed MongoDB & Run Locally
+
+Seed the local MongoDB database with indexes, a demo account (`demo@taskmanager.ai` / `demo12345`), and 6 sample tasks:
+
+```bash
+npm run seed --prefix server
+```
 
 Open two terminals from the repository root:
 
@@ -172,7 +180,7 @@ Base URL: `http://localhost:5000/api`
 
 | Method | Endpoint | Auth | Body / Query | Response |
 |---|---|---|---|---|
-| `GET` | `/health` | No | — | `200 { status: "ok" }` |
+| `GET` | `/health` | No | — | `200 { status: "ok", database, aiMode }` |
 | `POST` | `/auth/register` | No | `{ name, email, password }` | `201 { token, user }` |
 | `POST` | `/auth/login` | No | `{ email, password }` | `200 { token, user }` |
 | `GET` | `/auth/me` | Yes | — | `200 { user }` |
@@ -184,6 +192,7 @@ Base URL: `http://localhost:5000/api`
 | `DELETE` | `/tasks/:id` | Yes | — | `200 { message }` or `404` |
 | `POST` | `/ai/describe` | Yes | `{ title, category? }` | `200 { description, source }` |
 | `POST` | `/ai/breakdown` | Yes | `{ title, description? }` | `200 { steps[], source }` |
+| `GET` | `/ai/suggestions` | Yes | — | `200 { summary, focusTasks[], tips[], source }` |
 
 ### Example Error Response
 
