@@ -213,7 +213,20 @@ Base URL: `http://localhost:5000/api` (Production: `https://ai-task-productivity
 
 ## Screenshots
 
-Place application screenshots (login, dashboard desktop, AI task breakdown modal, mobile 375px view) in [`docs/screenshots/`](docs/screenshots/) before final submission.
+### Login & Onboarding
+![Login Screen](docs/screenshots/login.png)
+
+### Productivity Dashboard & AI Assistant (Grid View)
+![Dashboard Desktop](docs/screenshots/dashboard-desktop.png)
+
+### Kanban Board View
+![Kanban Board View](docs/screenshots/dashboard-board.png)
+
+### AI Task Description & Step Breakdown Modal
+![AI Task Modal](docs/screenshots/task-ai-modal.png)
+
+### Mobile Responsive View (375px)
+![Mobile View](docs/screenshots/dashboard-mobile.png)
 
 ---
 
