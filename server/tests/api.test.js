@@ -183,6 +183,14 @@ describe('AI-Powered Task & Productivity Manager API', () => {
       assert.equal(steps.status, 200);
       assert.equal(steps.body.source, 'mock');
       assert.ok(Array.isArray(steps.body.steps) && steps.body.steps.length >= 4);
+
+      const suggestions = await request(app)
+        .get('/api/ai/suggestions')
+        .set('Authorization', `Bearer ${tokenA}`);
+      assert.equal(suggestions.status, 200);
+      assert.equal(suggestions.body.source, 'mock');
+      assert.ok(typeof suggestions.body.summary === 'string');
+      assert.ok(Array.isArray(suggestions.body.tips));
     });
 
     it('validates missing title on AI endpoints', async () => {

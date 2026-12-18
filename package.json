@@ -6,6 +6,8 @@
   "scripts": {
     "dev:server": "npm run dev --prefix server",
     "dev:client": "npm run dev --prefix client",
-    "build:client": "npm run build --prefix client"
+    "build:client": "npm run build --prefix client",
+    "seed": "npm run seed --prefix server",
+    "test:server": "npm test --prefix server"
   }
 }
