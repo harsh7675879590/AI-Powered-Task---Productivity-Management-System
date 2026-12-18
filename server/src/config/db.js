@@ -15,10 +15,15 @@ export const connectDB = async () => {
   mongoose.set('strictQuery', true);
 
   if (!cachedPromise) {
-    cachedPromise = mongoose.connect(uri).catch((err) => {
-      cachedPromise = null;
-      throw err;
-    });
+    cachedPromise = mongoose
+      .connect(uri, {
+        serverSelectionTimeoutMS: 5000,
+        connectTimeoutMS: 5000,
+      })
+      .catch((err) => {
+        cachedPromise = null;
+        throw err;
+      });
   }
 
   const conn = await cachedPromise;
